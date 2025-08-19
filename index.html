@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Flashcard - Ms Mai English</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            min-height: calc(100vh - 40px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2d5a27;
+            margin-bottom: 10px;
+        }
+
+        .header .unit-title {
+            background: #4a7c59;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: #4a7c59;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            background: #2d5a27;
+            transform: translateY(-2px);
+        }
+
+        .btn.danger {
+            background: #e74c3c;
+        }
+
+        .btn.danger:hover {
+            background: #c0392b;
+        }
+
+        .flashcard-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 20px;
+            width: 400px;
+            height: 300px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.05);
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+            background: #f8f9fa;
+        }
+
+        .word-english {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2d5a27;
+            margin-bottom: 15px;
+        }
+
+        .word-vietnamese {
+            font-size: 1.5em;
+            color: #4a7c59;
+            margin-bottom: 15px;
+        }
+
+        .pronunciation {
+            font-size: 1.2em;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .example {
+            font-size: 1em;
+            color: #333;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .speak-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #27ae60;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .speak-btn:hover {
+            background: #219a52;
+            transform: scale(1.1);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: #4a7c59;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #2d5a27;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card-counter {
+            text-align: center;
+            font-size: 1.1em;
+            color: #2d5a27;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d5a27;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #a8e6cf;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4a7c59;
+        }
+
+        .word-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #a8e6cf;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .word-item:last-child {
+            border-bottom: none;
+        }
+
+        .word-info {
+            flex: 1;
+        }
+
+        .word-info .english {
+            font-weight: bold;
+            color: #2d5a27;
+        }
+
+        .word-info .vietnamese {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .word-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .word-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .signature {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-style: italic;
+            color: #4a7c59;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .sort-controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sort-btn {
+            background: #27ae60;
+            margin: 0 5px;
+        }
+
+        @media (max-width: 768px) {
+            .flashcard {
+                width: 300px;
+                height: 250px;
+            }
+            
+            .word-english {
+                font-size: 1.5em;
+            }
+            
+            .word-vietnamese {
+                font-size: 1.2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>English Flashcard Learning</h1>
+            <div class="unit-title">English 6 - Unit 2: My house</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="showAddModal()">Thêm từ mới</button>
+            <button class="btn" onclick="showManageModal()">Quản lý từ vựng</button>
+            <button class="btn danger" onclick="resetData()">Đặt lại dữ liệu</button>
+        </div>
+
+        <div class="sort-controls">
+            <button class="btn sort-btn" onclick="sortWords('alphabet')">Sắp xếp A-Z</button>
+            <button class="btn sort-btn" onclick="sortWords('original')">Thứ tự gốc</button>
+        </div>
+
+        <div class="card-counter">
+            <span id="currentCard">1</span> / <span id="totalCards">0</span>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <button class="speak-btn" onclick="speakWord(event)" title="Phát âm">🔊</button>
+                        <div class="word-english" id="wordEnglish"></div>
+                        <div class="pronunciation" id="pronunciation"></div>
+                        <div style="color: #666; font-size: 0.9em;">Nhấp để xem nghĩa</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="word-vietnamese" id="wordVietnamese"></div>
+                        <div class="example" id="example"></div>
+                        <div style="color: #666; font-size: 0.9em; margin-top: 15px;">Nhấp để quay lại</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="previousCard()">⬅ Trước</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextCard()">Tiếp ➡</button>
+        </div>
+    </div>
+
+    <!-- Modal thêm từ -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addModal')">&times;</span>
+            <h2 style="color: #2d5a27; margin-bottom: 20px;">Thêm từ vựng mới</h2>
+            <form id="addWordForm">
+                <div class="form-group">
+                    <label>Từ tiếng Anh:</label>
+                    <input type="text" id="newEnglish" required>
+                </div>
+                <div class="form-group">
+                    <label>Nghĩa tiếng Việt:</label>
+                    <input type="text" id="newVietnamese" required>
+                </div>
+                <div class="form-group">
+                    <label>Phát âm:</label>
+                    <input type="text" id="newPronunciation" placeholder="/ˈeksəmpl/">
+                </div>
+                <div class="form-group">
+                    <label>Ví dụ:</label>
+                    <textarea id="newExample" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Thêm từ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal quản lý từ -->
+    <div id="manageModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close" onclick="closeModal('manageModal')">&times;</span>
+            <h2 style="color: #2d5a27; margin-bottom: 20px;">Quản lý từ vựng</h2>
+            <div class="word-list" id="wordList"></div>
+        </div>
+    </div>
+
+    <!-- Modal chỉnh sửa từ -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editModal')">&times;</span>
+            <h2 style="color: #2d5a27; margin-bottom: 20px;">Chỉnh sửa từ vựng</h2>
+            <form id="editWordForm">
+                <input type="hidden" id="editIndex">
+                <div class="form-group">
+                    <label>Từ tiếng Anh:</label>
+                    <input type="text" id="editEnglish" required>
+                </div>
+                <div class="form-group">
+                    <label>Nghĩa tiếng Việt:</label>
+                    <input type="text" id="editVietnamese" required>
+                </div>
+                <div class="form-group">
+                    <label>Phát âm:</label>
+                    <input type="text" id="editPronunciation">
+                </div>
+                <div class="form-group">
+                    <label>Ví dụ:</label>
+                    <textarea id="editExample" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Cập nhật</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="signature">Ms Mai English</div>
+
+    <script>
+        // Dữ liệu từ vựng mặc định
+        const defaultVocabulary = [
+            {
+                english: "air-conditioner",
+                vietnamese: "máy điều hòa không khí",
+                pronunciation: "/ˈeə kənˈdɪʃənə/",
+                example: "The air-conditioner keeps the room cool in summer."
+            },
+            {
+                english: "alarm clock",
+                vietnamese: "đồng hồ báo thức",
+                pronunciation: "/əˈlɑːm klɒk/",
+                example: "I set my alarm clock for 7 AM every morning."
+            },
+            {
+                english: "attic",
+                vietnamese: "gác xép, gác mái",
+                pronunciation: "/ˈætɪk/",
+                example: "We store old furniture in the attic."
+            },
+            {
+                english: "bathroom",
+                vietnamese: "phòng tắm",
+                pronunciation: "/ˈbɑːθruːm/",
+                example: "The bathroom has a large mirror and a bathtub."
+            },
+            {
+                english: "bedroom",
+                vietnamese: "phòng ngủ",
+                pronunciation: "/ˈbedruːm/",
+                example: "My bedroom is on the second floor."
+            },
+            {
+                english: "between",
+                vietnamese: "ở giữa",
+                pronunciation: "/bɪˈtwiːn/",
+                example: "The garden is between the house and the garage."
+            },
+            {
+                english: "cellar",
+                vietnamese: "hầm, tầng hầm",
+                pronunciation: "/ˈselə/",
+                example: "We keep wine bottles in the cellar."
+            },
+            {
+                english: "chest of drawers",
+                vietnamese: "tủ có ngăn kéo",
+                pronunciation: "/ˌtʃest əv ˈdrɔːz/",
+                example: "I keep my clothes in the chest of drawers."
+            },
+            {
+                english: "chimney",
+                vietnamese: "ống khói",
+                pronunciation: "/ˈtʃɪmni/",
+                example: "Smoke comes out of the chimney when we use the fireplace."
+            },
+            {
+                english: "country house",
+                vietnamese: "nhà ở nông thôn",
+                pronunciation: "/ˈkʌntri haʊs/",
+                example: "We have a small country house near the mountains."
+            },
+            {
+                english: "department store",
+                vietnamese: "cửa hàng bách hóa",
+                pronunciation: "/dɪˈpɑːtmənt stɔː/",
+                example: "You can buy everything at the department store."
+            },
+            {
+                english: "dishwasher",
+                vietnamese: "máy rửa bát",
+                pronunciation: "/ˈdɪʃwɒʃə/",
+                example: "The dishwasher makes cleaning dishes much easier."
+            },
+            {
+                english: "cupboard",
+                vietnamese: "tủ chén, tủ đựng đồ",
+                pronunciation: "/ˈkʌbəd/",
+                example: "The cups and plates are in the kitchen cupboard."
+            },
+            {
+                english: "furniture",
+                vietnamese: "đồ nội thất",
+                pronunciation: "/ˈfɜːnɪtʃə/",
+                example: "We need to buy new furniture for the living room."
+            },
+            {
+                english: "garage",
+                vietnamese: "nhà để xe",
+                pronunciation: "/ˈɡærɑːʒ/",
+                example: "Dad parks his car in the garage every night."
+            },
+            {
+                english: "hall",
+                vietnamese: "hành lang, đại sảnh",
+                pronunciation: "/hɔːl/",
+                example: "The hall connects all the rooms in the house."
+            },
+            {
+                english: "in front of",
+                vietnamese: "ở phía trước",
+                pronunciation: "/ɪn frʌnt əv/",
+                example: "There's a beautiful garden in front of our house."
+            },
+            {
+                english: "kitchen",
+                vietnamese: "nhà bếp",
+                pronunciation: "/ˈkɪtʃɪn/",
+                example: "Mom is cooking dinner in the kitchen."
+            },
+            {
+                english: "messy",
+                vietnamese: "bừa bộn, lộn xộn",
+                pronunciation: "/ˈmesi/",
+                example: "Please clean your messy room before going out."
+            },
+            {
+                english: "microwave",
+                vietnamese: "lò vi sóng",
+                pronunciation: "/ˈmaɪkrəweɪv/",
+                example: "I heat my lunch in the microwave."
+            },
+            {
+                english: "next to",
+                vietnamese: "bên cạnh",
+                pronunciation: "/nekst tuː/",
+                example: "The school is next to the hospital."
+            },
+            {
+                english: "roof",
+                vietnamese: "mái nhà",
+                pronunciation: "/ruːf/",
+                example: "The roof protects us from rain and sun."
+            },
+            {
+                english: "town house",
+                vietnamese: "nhà phố",
+                pronunciation: "/taʊn haʊs/",
+                example: "We live in a modern town house in the city center."
+            },
+            {
+                english: "under",
+                vietnamese: "ở dưới",
+                pronunciation: "/ˈʌndə/",
+                example: "The cat is sleeping under the table."
+            },
+            {
+                english: "villa",
+                vietnamese: "biệt thự",
+                pronunciation: "/ˈvɪlə/",
+                example: "The villa has a swimming pool and a large garden."
+            }
+        ];
+
+        let vocabulary = [];
+        let currentIndex = 0;
+        let isAlphabetSorted = false;
+
+        // Khởi tạo ứng dụng
+        function initApp() {
+            loadVocabulary();
+            displayCard();
+            updateNavigation();
+        }
+
+        // Tải từ vựng từ localStorage hoặc sử dụng dữ liệu mặc định
+        function loadVocabulary() {
+            const saved = localStorage.getItem('englishVocabulary');
+            if (saved) {
+                vocabulary = JSON.parse(saved);
+            } else {
+                vocabulary = [...defaultVocabulary];
+                saveVocabulary();
+            }
+            updateCounter();
+        }
+
+        // Lưu từ vựng vào localStorage
+        function saveVocabulary() {
+            localStorage.setItem('englishVocabulary', JSON.stringify(vocabulary));
+        }
+
+        // Hiển thị flashcard hiện tại
+        function displayCard() {
+            if (vocabulary.length === 0) return;
+            
+            const card = vocabulary[currentIndex];
+            document.getElementById('wordEnglish').textContent = card.english;
+            document.getElementById('wordVietnamese').textContent = card.vietnamese;
+            document.getElementById('pronunciation').textContent = card.pronunciation;
+            document.getElementById('example').textContent = card.example;
+            
+            // Reset flip state
+            document.getElementById('flashcard').classList.remove('flipped');
+            
+            // Tự động phát âm từ mới
+            setTimeout(() => {
+                speakWordAuto();
+            }, 500); // Delay 0.5 giây để người dùng có thời gian nhìn từ
+        }
+
+        // Phát âm tự động (không cần event)
+        function speakWordAuto() {
+            if ('speechSynthesis' in window && vocabulary.length > 0) {
+                // Dừng phát âm trước đó nếu có
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(vocabulary[currentIndex].english);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Lật flashcard
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        // Phát âm từ
+        function speakWord(event) {
+            event.stopPropagation();
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(vocabulary[currentIndex].english);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Trình duyệt của bạn không hỗ trợ tính năng phát âm.');
+            }
+        }
+
+        // Chuyển đến card tiếp theo
+        function nextCard() {
+            if (currentIndex < vocabulary.length - 1) {
+                currentIndex++;
+                displayCard();
+                updateNavigation();
+            }
+        }
+
+        // Quay về card trước
+        function previousCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayCard();
+                updateNavigation();
+            }
+        }
+
+        // Cập nhật trạng thái nút điều hướng
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === vocabulary.length - 1;
+            document.getElementById('currentCard').textContent = vocabulary.length > 0 ? currentIndex + 1 : 0;
+        }
+
+        // Cập nhật bộ đếm
+        function updateCounter() {
+            document.getElementById('totalCards').textContent = vocabulary.length;
+        }
+
+        // Sắp xếp từ vựng
+        function sortWords(type) {
+            if (type === 'alphabet') {
+                vocabulary.sort((a, b) => a.english.localeCompare(b.english));
+                isAlphabetSorted = true;
+            } else {
+                vocabulary = [...defaultVocabulary];
+                isAlphabetSorted = false;
+            }
+            currentIndex = 0;
+            displayCard();
+            updateNavigation();
+            saveVocabulary();
+        }
+
+        // Hiển thị modal thêm từ
+        function showAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+            document.getElementById('addWordForm').reset();
+        }
+
+        // Hiển thị modal quản lý
+        function showManageModal() {
+            document.getElementById('manageModal').style.display = 'block';
+            displayWordList();
+        }
+
+        // Đóng modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Hiển thị danh sách từ vựng
+        function displayWordList() {
+            const wordList = document.getElementById('wordList');
+            wordList.innerHTML = '';
+            
+            vocabulary.forEach((word, index) => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.innerHTML = `
+                    <div class="word-info">
+                        <div class="english">${word.english}</div>
+                        <div class="vietnamese">${word.vietnamese}</div>
+                    </div>
+                    <div class="word-actions">
+                        <button class="edit-btn" onclick="showEditModal(${index})">Sửa</button>
+                        <button class="delete-btn" onclick="deleteWord(${index})">Xóa</button>
+                    </div>
+                `;
+                wordList.appendChild(wordItem);
+            });
+        }
+
+        // Hiển thị modal chỉnh sửa
+        function showEditModal(index) {
+            const word = vocabulary[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editEnglish').value = word.english;
+            document.getElementById('editVietnamese').value = word.vietnamese;
+            document.getElementById('editPronunciation').value = word.pronunciation;
+            document.getElementById('editExample').value = word.example;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        // Xóa từ
+        function deleteWord(index) {
+            if (confirm('Bạn có chắc chắn muốn xóa từ này?')) {
+                vocabulary.splice(index, 1);
+                saveVocabulary();
+                displayWordList();
+                updateCounter();
+                
+                if (currentIndex >= vocabulary.length && vocabulary.length > 0) {
+                    currentIndex = vocabulary.length - 1;
+                } else if (vocabulary.length === 0) {
+                    currentIndex = 0;
+                }
+                
+                displayCard();
+                updateNavigation();
+            }
+        }
+
+        // Đặt lại dữ liệu
+        function resetData() {
+            if (confirm('Bạn có chắc chắn muốn đặt lại về dữ liệu gốc? Tất cả từ vựng đã thêm sẽ bị mất.')) {
+                vocabulary = [...defaultVocabulary];
+                currentIndex = 0;
+                isAlphabetSorted = false;
+                saveVocabulary();
+                displayCard();
+                updateNavigation();
+                updateCounter();
+            }
+        }
+
+        // Xử lý form thêm từ
+        document.getElementById('addWordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newWord = {
+                english: document.getElementById('newEnglish').value.trim(),
+                vietnamese: document.getElementById('newVietnamese').value.trim(),
+                pronunciation: document.getElementById('newPronunciation').value.trim() || '',
+                example: document.getElementById('newExample').value.trim() || ''
+            };
+            
+            vocabulary.push(newWord);
+            saveVocabulary();
+            updateCounter();
+            closeModal('addModal');
+            
+            // Chuyển đến từ vừa thêm
+            currentIndex = vocabulary.length - 1;
+            displayCard();
+            updateNavigation();
+        });
+
+        // Xử lý form chỉnh sửa từ
+        document.getElementById('editWordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const index = parseInt(document.getElementById('editIndex').value);
+            vocabulary[index] = {
+                english: document.getElementById('editEnglish').value.trim(),
+                vietnamese: document.getElementById('editVietnamese').value.trim(),
+                pronunciation: document.getElementById('editPronunciation').value.trim(),
+                example: document.getElementById('editExample').value.trim()
+            };
+            
+            saveVocabulary();
+            closeModal('editModal');
+            displayWordList();
+            displayCard();
+        });
+
+        // Đóng modal khi click bên ngoài
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // Khởi tạo ứng dụng khi trang được tải
+        window.onload = initApp;
+
+        // Xử lý phím tắt
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            switch(e.key) {
+                case 'ArrowLeft':
+                    previousCard();
+                    break;
+                case 'ArrowRight':
+                    nextCard();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+                case 's':
+                case 'S':
+                    speakWord(e);
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
